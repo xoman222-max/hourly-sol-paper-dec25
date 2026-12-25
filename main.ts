@@ -98,7 +98,9 @@ await runBars({
       if (!closes.has(s.symbol)) closes.set(s.symbol, []);
       const arr = closes.get(s.symbol)!;
       // One close per batch per symbol (latest bar may repeat on gaps).
-      if (arr.length === 0 || state.seq > 0) arr.push(Number(bar.c));
+      // Skip a malformed close so one bad bar cannot poison momentum.
+      const close = Number(bar.c);
+      if (Number.isFinite(close) && close > 0 && (arr.length === 0 || state.seq > 0)) arr.push(close);
     }
     if (state.warmingUp) return [];
     age++;
